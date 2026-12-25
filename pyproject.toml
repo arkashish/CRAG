@@ -13,6 +13,7 @@ dependencies = [
     "docling>=2.159.2",
     "chonkie>=1.7.0",
     "pypdf>=7.4.2",
+    "langchain>=1.7.1",
 ]
 
 [dependency-groups]
