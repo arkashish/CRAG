@@ -17,6 +17,7 @@ dependencies = [
     "langchain-core>=1.9.6",
     "langchain-qdrant>=1.2.0",
     "langchain-openai>=1.8.11",
+    "openai>=3.74",
 ]
 
 [dependency-groups]
