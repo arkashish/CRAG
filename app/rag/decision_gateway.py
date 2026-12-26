@@ -68,6 +68,17 @@ class DecisionGateway:
         self._sentence_keep_threshold = sentence_keep_threshold
         self._utility_threshold = utility_threshold
 
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "DecisionGateway":
+        return cls(
+            client=OpenAI(api_key=settings.openai_api_key),
+            model=settings.decision_model,
+            grade_correct_threshold=settings.grade_correct_threshold,
+            grade_incorrect_threshold=settings.grade_incorrect_threshold,
+            sentence_keep_threshold=settings.sentence_keep_threshold,
+            utility_threshold=settings.utility_threshold,
+        )
+
     def decide_retrieval(self, query: str) -> RetrievalDecision:
         """CSRAG retrieval gate: decide whether the query needs external documents."""
         answers = self._ask(
@@ -125,7 +136,9 @@ class DecisionGateway:
                 decisions.append(SentenceDecision(index=index, keep=probability >= self._sentence_keep_threshold, probability=probability, refused=False))
 
         return decisions
-    
+        
+
+
     def grade_chunks(
         self, 
         query: str, 
@@ -168,7 +181,7 @@ class DecisionGateway:
             max_probability=max_probability,
             verdict=_verdict(max_probability, correct_threshold=self._grade_correct_threshold, incorrect_threshold=self._grade_incorrect_threshold),
         )
-    
+        
     def check_support(
         self, 
         query: str, answer: str, context: str
@@ -195,7 +208,6 @@ class DecisionGateway:
             confidence=float(confidence) if confidence is not None else None, 
             refused=False)
 
-
     # SRAG
     def check_utility(
         self, 
@@ -221,6 +233,7 @@ class DecisionGateway:
             probability=probability,
             refused=False
         )
+    
     
     def _ask(
         self,
@@ -249,7 +262,6 @@ class DecisionGateway:
 
         return answers_response
 
-
 def _predicate_probability(answer: object) -> float | None:
     if answer is None or getattr(answer, "type", None) != "predicate":
         return None
@@ -260,12 +272,14 @@ def _predicate_probability(answer: object) -> float | None:
 
     return float(probability)
 
+
 def _chunk_grade(index: int, answer: object) -> ChunkGrade: #CRAG
     probability = _predicate_probability(answer)
     if probability is None:
         return ChunkGrade(index=index, probability=None, refused=True)
 
     return ChunkGrade(index=index, probability=probability, refused=False)
+
 
 def _choice_label(answer: object) -> SupportLabel | None:
     if answer is None or getattr(answer, "type", None) != "choice":
