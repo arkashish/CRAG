@@ -19,6 +19,7 @@ dependencies = [
     "langchain-openai>=1.8.11",
     "openai>=3.74",
     "langchain-tavily>=0.2.18",
+    "python-multipart>=0.0.37",
 ]
 
 [dependency-groups]
