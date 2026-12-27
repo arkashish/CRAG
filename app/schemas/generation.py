@@ -15,6 +15,3 @@ class QueryRewrite(BaseModel):
     unsupported_claims: list[str] = Field(default_factory=list)
     rewritten_query: str 
     subqueries: list[str] = Field(default_factory=list)
-
-    
-    

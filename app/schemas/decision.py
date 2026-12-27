@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+
 Verdict = Literal["correct", "incorrect", "ambiguous"]
 SupportLabel = Literal["supported", "partial", "hallucinated"]
 
@@ -32,6 +33,17 @@ class GradeResult(BaseModel):
     grades: list[ChunkGrade]  
     max_probability: float | None 
     verdict: Verdict 
+
+class SentenceDecision(BaseModel):
+    """CRAG: distill-context ressult: whether one sentence is kept."""
+
+    model_config = ConfigDict(frozen=True) 
+
+    index: int 
+    keep: bool 
+    probability: float | None 
+    refused: bool 
+
 
 class SupportDecision(BaseModel):
     """SRAG support-check result for the generated answer"""
